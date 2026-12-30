@@ -38,6 +38,9 @@ def main():
         return
     global API
     instagram_login = token.startswith("IG")
+    kind = "Instagram" if instagram_login else "Facebook" if token.startswith("EAA") else "unknown"
+    # Says only what kind of text was saved, never the text itself.
+    print(f"Key check: kind {kind}, {len(token)} characters, spaces inside: {any(c.isspace() for c in token)}.")
     if not API:
         API = f"https://graph.{'instagram' if instagram_login else 'facebook'}.com/v25.0"
     if instagram_login:
