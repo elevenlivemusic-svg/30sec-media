@@ -5,8 +5,9 @@ Needs one repository secret, INSTAGRAM_TOKEN. Uses only the Python standard libr
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
-API = os.environ.get("IG_API", "https://graph.instagram.com/v25.0")
+API = os.environ.get("IG_API", "")  # chosen from the kind of token when empty
 ACCOUNT = "30secfilmschool"
+ACCOUNT_ID = "17841453914827096"  # shown next to the account in the Meta app dashboard
 MEDIA = "https://raw.githubusercontent.com/elevenlivemusic-svg/30sec-media/main/"
 EARLY = timedelta(minutes=16)  # start this early and wait for the exact time
 LATE = timedelta(hours=3)      # older posts are not sent; they need a new time
@@ -35,8 +36,15 @@ def main():
     if not token:
         print("INSTAGRAM_TOKEN is not set yet. Nothing was published.")
         return
-    me = call("GET", "me", token, fields="user_id,username")
-    me = me.get("data", [me])[0]
+    global API
+    instagram_login = token.startswith("IG")
+    if not API:
+        API = f"https://graph.{'instagram' if instagram_login else 'facebook'}.com/v25.0"
+    if instagram_login:
+        me = call("GET", "me", token, fields="user_id,username")
+        me = me.get("data", [me])[0]
+    else:
+        me = {"user_id": ACCOUNT_ID, **call("GET", ACCOUNT_ID, token, fields="username")}
     if me["username"] != ACCOUNT:
         sys.exit(f"The token belongs to @{me['username']}, not @{ACCOUNT}. Nothing was published.")
     print(f"Connected to @{ACCOUNT}.")
