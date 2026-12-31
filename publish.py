@@ -36,6 +36,9 @@ def main():
     if not token:
         print("INSTAGRAM_TOKEN is not set yet. Nothing was published.")
         return
+    if not token.startswith(("IG", "EAA")):
+        print("INSTAGRAM_TOKEN does not hold a real access token yet. Nothing was published.")
+        return
     global API
     instagram_login = token.startswith("IG")
     kind = "Instagram" if instagram_login else "Facebook" if token.startswith("EAA") else "unknown"
